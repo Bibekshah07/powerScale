@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Team Time Tracker</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    button { padding: 10px; margin: 5px; }
+    select { padding: 5px; }
+    table { margin-top: 20px; border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 8px; }
+  </style>
+</head>
+<body>
+
+<h2>Team Time Tracker</h2>
+
+<label>Employee Name:</label>
+<input type="text" id="employee" placeholder="Enter name">
+
+<br><br>
+
+<label>Project:</label>
+<select id="project">
+  <option>Client A</option>
+  <option>Client B</option>
+  <option>Internal</option>
+</select>
+
+<br><br>
+
+<button onclick="clockIn()">Clock In</button>
+<button onclick="clockOut()">Clock Out</button>
+
+<h3>Logs</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Project</th>
+      <th>Clock In</th>
+      <th>Clock Out</th>
+    </tr>
+  </thead>
+  <tbody id="logTable"></tbody>
+</table>
+
+<script>
+let activeSessions = {};
+let logs = [];
+
+function clockIn() {
+  const name = document.getElementById("employee").value;
+  const project = document.getElementById("project").value;
+
+  if (!name) return alert("Enter name");
+
+  activeSessions[name] = {
+    project,
+    start: new Date()
+  };
+
+  alert(name + " clocked in!");
+}
+
+function clockOut() {
+  const name = document.getElementById("employee").value;
+
+  if (!activeSessions[name]) {
+    return alert("No active session found");
+  }
+
+  const session = activeSessions[name];
+
+  const log = {
+    name,
+    project: session.project,
+    start: session.start.toLocaleString(),
+    end: new Date().toLocaleString()
+  };
+
+  logs.push(log);
+  delete activeSessions[name];
+
+  renderLogs();
+}
+
+function renderLogs() {
+  const table = document.getElementById("logTable");
+  table.innerHTML = "";
+
+  logs.forEach(log => {
+    const row = `
+      <tr>
+        <td>${log.name}</td>
+        <td>${log.project}</td>
+        <td>${log.start}</td>
+        <td>${log.end}</td>
+      </tr>
+    `;
+    table.innerHTML += row;
+  });
+}
+</script>
+
+</body>
+</html>
